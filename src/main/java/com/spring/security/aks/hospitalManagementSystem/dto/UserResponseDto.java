@@ -1,7 +1,8 @@
 package com.spring.security.aks.hospitalManagementSystem.dto;
 
-public record UserResponse(
+public record UserResponseDto(
         Long id,
-        String name
+        String name,
+        String jwt
 ) {
 }

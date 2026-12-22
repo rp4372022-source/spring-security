@@ -1,9 +1,11 @@
-package com.spring.security.aks.hospitalManagementSystem.config;
+package com.spring.security.aks.hospitalManagementSystem.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -34,19 +36,25 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService(){
-        UserDetails user1 = User
-                .withUsername("admin")
-                .password(passwordEncoder.encode("admin"))
-                .roles("ADMIN")
-                .build();
-
-        UserDetails user2 = User
-                .withUsername("doctor")
-                .password(passwordEncoder.encode("doctor"))
-                .roles("DOCTOR")
-                .build();
-
-        return new InMemoryUserDetailsManager(user1, user2);
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration config
+    ){
+        return config.getAuthenticationManager();
     }
+//    @Bean
+//    public UserDetailsService userDetailsService(){
+//        UserDetails user1 = User
+//                .withUsername("admin")
+//                .password(passwordEncoder.encode("admin"))
+//                .roles("ADMIN")
+//                .build();
+//
+//        UserDetails user2 = User
+//                .withUsername("doctor")
+//                .password(passwordEncoder.encode("doctor"))
+//                .roles("DOCTOR")
+//                .build();
+//
+//        return new InMemoryUserDetailsManager(user1, user2);
+//    }
 }
