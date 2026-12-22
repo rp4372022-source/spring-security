@@ -23,10 +23,11 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity){
         httpSecurity
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
-                .formLogin(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .formLogin(c -> c.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/public/**").permitAll()
+                        .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/admin/** ").hasRole("ADMIN")
                         .requestMatchers("/doctor/**").hasAnyRole("ADMIN","DOCTOR")
                         .anyRequest().authenticated()
