@@ -1,6 +1,7 @@
 package com.spring.security.aks.hospitalManagementSystem.security;
 
 import com.spring.security.aks.hospitalManagementSystem.entity.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,5 +28,14 @@ public class AuthUtil {
                 .expiration(new Date(System.currentTimeMillis()+1000L*60*10)) // 10 mins
                 .signWith(getSecretKey())
                 .compact();
+    }
+
+    public String getUserNameFromToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSecretKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.getSubject();
     }
 }
