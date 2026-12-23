@@ -1,8 +1,6 @@
 package com.spring.security.aks.hospitalManagementSystem.controller;
 
 import com.spring.security.aks.hospitalManagementSystem.dto.LoginRequestDto;
-import com.spring.security.aks.hospitalManagementSystem.dto.LoginResponseDto;
-import com.spring.security.aks.hospitalManagementSystem.dto.UserRequestDto;
 import com.spring.security.aks.hospitalManagementSystem.dto.UserResponseDto;
 import com.spring.security.aks.hospitalManagementSystem.security.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -23,20 +21,20 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto loginRequestDto){
+    ResponseEntity<UserResponseDto> login(@RequestBody LoginRequestDto loginRequestDto){
         return ResponseEntity.ok(authService.login(loginRequestDto));
     }
 
     @PostMapping("/signup")
-    ResponseEntity<LoginResponseDto> signUp(@RequestBody LoginRequestDto loginRequestDto){
-        LoginResponseDto LoginResponseDto = authService.signUp(loginRequestDto);
+    ResponseEntity<UserResponseDto> signUp(@RequestBody LoginRequestDto loginRequestDto){
+        UserResponseDto response = authService.signUp(loginRequestDto);
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
-                .buildAndExpand(LoginResponseDto.id())
+                .buildAndExpand(response.id())
                 .toUri();
 
-        return ResponseEntity.created(location).body(LoginResponseDto);
+        return ResponseEntity.created(location).body(response);
     }
 }
