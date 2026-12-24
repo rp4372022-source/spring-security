@@ -3,13 +3,16 @@ package com.spring.security.aks.hospitalManagementSystem.security;
 import com.spring.security.aks.hospitalManagementSystem.dto.LoginRequestDto;
 import com.spring.security.aks.hospitalManagementSystem.dto.UserResponseDto;
 import com.spring.security.aks.hospitalManagementSystem.entity.User;
+import com.spring.security.aks.hospitalManagementSystem.error.UserAlreadyExistsException;
 import com.spring.security.aks.hospitalManagementSystem.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +22,7 @@ public class AuthService {
     private final AuthUtil authUtil;
     private final UserRepo userRepo;
     private final PasswordEncoder passwordEncoder;
+    private HandlerExceptionResolver exceptionResolver;
 
     public UserResponseDto login(LoginRequestDto request){
         Authentication authentication = authenticationManager.authenticate(
@@ -39,7 +43,7 @@ public class AuthService {
     public UserResponseDto signUp(LoginRequestDto loginRequestDto) {
 
         if(userRepo.existsByUsername(loginRequestDto.username())){
-            throw new RuntimeException("User already exist");
+            throw new UserAlreadyExistsException("User already exist");
         }
 
         User user = userRepo.save(

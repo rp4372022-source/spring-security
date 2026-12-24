@@ -12,6 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.io.IOException;
 
@@ -22,31 +23,35 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final AuthUtil authUtil;
     private final UserRepo userRepo;
+    private final HandlerExceptionResolver handlerExceptionResolver;
 
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         log.info("Incoming request : {}",request.getRequestURI());
+        try {
+            String header = request.getHeader("Authorization");
 
-        String header = request.getHeader("Authorization");
+            if (header == null || !header.startsWith("Bearer ")) {
+                filterChain.doFilter(request, response);
+                return;
+            }
 
-        if(header == null || !header.startsWith("Bearer ")){
+            String token = header.split("Bearer ")[1];
+
+            String userName = authUtil.getUserNameFromToken(token);
+
+            if (userName != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                User user = userRepo.findByUsername(userName).orElseThrow();
+
+                UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
+                        new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()); //get authorities return empty list
+                SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
+            }
+
             filterChain.doFilter(request, response);
-            return;
+        } catch (Exception ex){
+            handlerExceptionResolver.resolveException(request, response, null, ex);
         }
-
-        String token = header.split("Bearer ")[1];
-
-        String userName = authUtil.getUserNameFromToken(token);
-
-        if(userName != null && SecurityContextHolder.getContext().getAuthentication() == null){
-            User user = userRepo.findByUsername(userName).orElseThrow();
-
-            UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
-                    new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()); //get authorities return empty list
-            SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
-        }
-
-        filterChain.doFilter(request, response);
     }
 }
