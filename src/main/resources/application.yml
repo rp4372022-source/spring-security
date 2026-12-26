@@ -1,0 +1,9 @@
+spring:
+  security.oauth2.client:
+    registration:
+      google:
+        client-id: lsiuhvblhsgn
+        client-secret: lsiuhvblhsgn
+      github:
+        client-id: lsiuhvblhsgn
+        client-secret: lsiuhvblhsgn
